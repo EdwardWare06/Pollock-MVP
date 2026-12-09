@@ -1,0 +1,8 @@
+data/
+work/
+reference/
+node_modules/
+.venv*/
+backend/static/
+__pycache__/
+*.pyc
