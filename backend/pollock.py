@@ -287,7 +287,7 @@ class Data:
         return self.area_label.get(code, code or "No area")
 
     def centre(self, code: str) -> str:
-        return self.centre_label.get(code, code or "No centre")
+        return self.centre_label.get(code, code or "No center")
 
     def aname(self, code: str) -> str:
         return self.asset_name.get(code, "")
@@ -704,13 +704,13 @@ def health(D: Data, conn: sqlite3.Connection) -> dict:
         {"key": "text", "what": "What was done", "how": "The description on the order", "share": share(lambda o: len(o["text"]) > 8), "state": "ok",
          "note": "One sentence on almost every order. This is the best record the plant has."},
         {"key": "area", "what": "Which area", "how": "Area code", "share": share(lambda o: bool(o["area"])), "state": "ok", "note": ""},
-        {"key": "centre", "what": "Which machine centre", "how": "Machine centre code", "share": share(lambda o: bool(o["centre"])), "state": "ok", "note": ""},
+        {"key": "centre", "what": "Which machine center", "how": "Machine center code", "share": share(lambda o: bool(o["centre"])), "state": "ok", "note": ""},
         {"key": "asset", "what": "Which machine", "how": "Asset code on the order", "share": share(lambda o: bool(o["asset"])), "state": "part",
          "note": "Filled on every order, but most codes name a machine or an area. The codes in the history were rewritten in 2026."},
         {"key": "leaf", "what": "Which part of the machine", "how": "Order placed on the lowest asset code", "share": share(lambda o: D.is_leaf.get(o["asset"], False)), "state": "part",
          "note": "The new register has sub-assembly codes. Few orders use them yet."},
         {"key": "est", "what": "Estimated hours", "how": "Hours estimate", "share": share(lambda o: o["h"] > 0), "state": "part",
-         "note": "Round default values (1.0, 0.75, 0.5 h). Use them to compare areas, not to count labour."},
+         "note": "Round default values (1.0, 0.75, 0.5 h). Use them to compare areas, not to count labor."},
         {"key": "breakdown", "what": "Was it a breakdown", "how": "Type RBI, or state BD", "share": sum(1 for o in new if o["type"] == "2" or o["w10"] == "BD") / nn,
          "count": sum(1 for o in new if o["type"] == "2" or o["w10"] == "BD"), "since": "2026-07", "state": "no",
          "note": "No field marked a breakdown before July 2026. Since then only a few orders carry the mark."},
@@ -719,8 +719,8 @@ def health(D: Data, conn: sqlite3.Connection) -> dict:
         {"key": "craft", "what": "Which craft", "how": "Craft code", "share": sum(1 for o in new if o["w07"]) / nn, "since": "2026-07", "state": "part", "note": "Started in July 2026."},
         {"key": "workdate", "what": "When the work was done", "how": "Completion date", "share": 0.0, "state": "no",
          "note": "The completion date is the day the office closed the order. Orders are entered and closed Monday to Friday only."},
-        {"key": "actual", "what": "Hours worked", "how": "Actual hours on the order or its labour line", "share": share(lambda o: o["ha"] > 0), "count": int(lab[1] or 0), "state": "no",
-         "note": f"{int(lab[1] or 0)} of {int(lab[0] or 0):,} labour lines hold actual hours."},
+        {"key": "actual", "what": "Hours worked", "how": "Actual hours on the order or its labor line", "share": share(lambda o: o["ha"] > 0), "count": int(lab[1] or 0), "state": "no",
+         "note": f"{int(lab[1] or 0)} of {int(lab[0] or 0):,} labor lines hold actual hours."},
         {"key": "issued", "what": "Parts used", "how": "Parts issued to the order", "share": (float(pl[1] or 0) / pl[0]) if pl[0] else 0.0, "state": "no",
          "note": "Parts lines are requests with an estimated price. No line is issued."},
         {"key": "interval", "what": "How often each PM is due", "how": "Interval in days on the PM schedule", "share": (float(keys[1] or 0) / keys[0]) if keys[0] else 0.0, "state": "no",
