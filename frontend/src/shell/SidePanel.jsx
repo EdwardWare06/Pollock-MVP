@@ -49,7 +49,7 @@ function Panel() {
 
   useEffect(() => { bodyRef.current?.scrollTo?.(0, 0) }, [top.key])
 
-  // The page makes room for the panel (ledger.css .has-side), so the list
+  // The page makes room for the panel (dial.css .has-side), so the list
   // the user clicked in stays in view next to the detail.
   useEffect(() => {
     const app = document.querySelector('.lg-app')

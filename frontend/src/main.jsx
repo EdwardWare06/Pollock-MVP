@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom/client'
 import App from './App'
 import { SideProvider } from './shell/SidePanel'
 import './theme'
-import './styles/ledger.css'
+import './styles/dial.css'
 import './styles/pollock.css'
 
 ReactDOM.createRoot(document.getElementById('root')).render(

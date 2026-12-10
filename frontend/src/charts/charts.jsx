@@ -1,7 +1,7 @@
 /**
  * The charts. Plain SVG, one y-axis each, thin marks, a recessive grid, and
- * a hover tooltip on every chart. Series colors come from ledger.css
- * (--s1..--s8, fixed order). Text uses the ink colors only.
+ * a hover tooltip on every chart. Series colors come from dial.css
+ * (--s1..--s8: gray steps, fixed order, never orange). Text uses the ink colors only.
  */
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 
@@ -74,7 +74,7 @@ export function LineChart({ x, series, height = 220, fmtX = v => v, fmtY = v => 
               <text x={pad.l - 6} y={Y(t) + 4} textAnchor="end" className="pl-axis">{fmtAxis(t)}</text>
             </g>
           ))}
-          {x.map((v, i) => ((i % step === 0 && (x.length - 1 - i) >= step * 0.7) || i === x.length - 1) && (
+          {x.map((v, i) => ((i % step === 0 && (x.length - 1 - i) >= step * 1.2) || i === x.length - 1) && (
             <text key={i} x={X(i)} y={height - 8} textAnchor={i === 0 ? 'start' : i === x.length - 1 ? 'end' : 'middle'} className="pl-axis">{fmtX(v)}</text>
           ))}
           {series.map(s => {

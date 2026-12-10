@@ -1,5 +1,5 @@
-/* Pollock: base reset (there is no older stylesheet under ledger.css here),
-   the text wordmark, chart parts and a few page parts. */
+/* Pollock: base reset (there is no older stylesheet under dial.css here),
+   the text wordmark, chart parts and a few page parts. Dial tokens only. */
 
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; }
@@ -9,21 +9,25 @@ table { border-spacing: 0; }
 
 .lg-rail { overflow-x: hidden; }
 .pl-foot .lg-seg { display: flex; }
-.pl-foot .lg-seg button { flex: 1; padding: 5px 4px; }
+.pl-foot .lg-seg button { flex: 1; padding: 0 4px; }
 .lg-card-h h2, .lg-card-h h3 { white-space: nowrap; }
 .pl-due, .lg-flag, .lg-state { white-space: nowrap; }
 .lg-list td.wrap { min-width: 180px; }
 
-/* Wordmark */
+/* Wordmark: an ink plate with the letter, then the name. */
 .pl-brand { padding-top: 4px; }
 .pl-mark {
-  width: 34px; height: 34px; border-radius: 7px; display: grid; place-items: center; flex: none;
-  background: var(--brand); color: var(--brand-ink); font: 700 19px/1 var(--font-d);
+  width: 34px; height: 34px; border-radius: var(--r-box); display: grid; place-items: center; flex: none;
+  background: var(--ink); color: var(--page); font: 600 18px/1 var(--font);
 }
-.lg-brand-t { font-size: 19px; }
+.lg-brand-t { font-size: 18px; font-weight: 500; letter-spacing: -.01em; }
 .pl-foot { padding: 4px 0 0; }
 .pl-foot .lg-seg { margin: 2px 8px 8px; }
 .pl-src { margin: 4px 10px 0; font-size: var(--t-label); color: var(--ink-3); line-height: 1.4; }
+
+/* The folded rail: icons only. The look switch and the data note come back when it unfolds. */
+:root[data-rail="min"] .pl-mark, :root[data-rail="min"] .lg-brand-t,
+:root[data-rail="min"] .lg-rail-label, :root[data-rail="min"] .pl-foot { display: none; }
 
 /* Lists */
 .lg-list td.wrap { white-space: normal; }
@@ -40,19 +44,24 @@ table { border-spacing: 0; }
 @media (max-width: 1250px) { .lg-tiles, .lg-tiles.five { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .lg-tile small { display: block; margin-top: 4px; font-size: var(--t-label); color: var(--ink-3); }
 .pl-toolbar { display: flex; gap: 10px 12px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
-.pl-toolbar .lg-chips + .lg-chips { margin-left: 6px; }
 .pl-kind { font-size: var(--t-label); color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
 .pl-note { font-size: var(--t-dense); color: var(--ink-2); margin: 10px 0 0; max-width: 95ch; }
 .pl-due { font-weight: 600; }
 .pl-due.over { color: var(--act); }
 .pl-path { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: var(--t-dense); color: var(--ink-2); margin: 2px 0 10px; }
-.pl-path button { border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0; }
-.pl-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-.pl-pill {
-  display: inline-flex; gap: 6px; align-items: center; height: 26px; padding: 0 10px; border: 1px solid var(--line-2);
-  border-radius: 13px; background: var(--raised); cursor: pointer; font-size: var(--t-dense); color: var(--ink);
+.pl-path button {
+  border: 0; background: none; color: var(--ink); cursor: pointer; padding: 0;
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--line-2);
 }
-.pl-pill:hover { border-color: var(--brand); }
+.pl-path button:hover { text-decoration-color: var(--ink); }
+.pl-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Pills are small knobs. */
+.pl-pill {
+  display: inline-flex; gap: 6px; align-items: center; height: 28px; padding: 0 12px; border: 0;
+  border-radius: var(--r); background: var(--knob); box-shadow: var(--knob-shadow); cursor: pointer; font-size: var(--t-dense); color: var(--ink);
+}
+.pl-pill:hover { filter: brightness(1.03); }
+.pl-pill:active { box-shadow: var(--well-shadow); }
 .pl-pill span { color: var(--ink-3); }
 .pl-steps { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: var(--t-dense); }
 .pl-steps li b { font-weight: 600; }
@@ -61,23 +70,31 @@ table { border-spacing: 0; }
 /* Charts */
 .pl-chart { position: relative; width: 100%; min-width: 0; }
 .pl-chart svg { display: block; overflow: visible; }
-.pl-grid { stroke: var(--line); stroke-width: 1; }
+.pl-grid { stroke: var(--grid); stroke-width: 1; }
 .pl-cross { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 3; }
 .pl-ref { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 4 4; }
 .pl-axis { font: 11px var(--font); fill: var(--ink-3); }
 .pl-axis-strong { fill: var(--ink-2); font-size: 12px; }
 .pl-tip {
   position: absolute; z-index: 5; pointer-events: none; min-width: 150px; max-width: 260px;
-  background: var(--raised); border: 1px solid var(--line-2); border-radius: var(--r); box-shadow: var(--shadow-pop);
+  background: var(--raised); border: 1px solid var(--line-2); border-radius: var(--r-box); box-shadow: var(--shadow-pop);
   padding: 8px 10px; font-size: var(--t-dense); color: var(--ink-2);
 }
 .pl-tip b { color: var(--ink); }
 .pl-tip > b { display: block; margin-bottom: 3px; }
 .pl-tip i, .pl-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
 .pl-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--t-dense); color: var(--ink-2); margin: 0 0 8px; }
-.pl-meter { display: inline-block; width: 64px; height: 6px; border-radius: 3px; background: var(--sunk); overflow: hidden; vertical-align: middle; margin-right: 8px; }
-.pl-meter i { display: block; height: 100%; border-radius: 3px; }
+/* A meter is a small well with a gray fill. */
+.pl-meter { display: inline-block; width: 64px; height: 8px; border-radius: var(--r); background: var(--well); box-shadow: var(--well-shadow); overflow: hidden; vertical-align: middle; margin-right: 8px; }
+.pl-meter i { display: block; height: 100%; border-radius: var(--r); }
 
 /* Health */
 .pl-health td:first-child { width: 34%; }
-.lg-state.no { color: var(--act); background: color-mix(in srgb, var(--act) 11%, transparent); }
+.lg-state.no { border-color: var(--act-mark); color: var(--act); }
+.lg-state.no::before { background: var(--act-mark); }
+
+/* Narrow cards (for example with the side panel open): the title row wraps
+   and the two-column grid becomes one column, so nothing runs past the card. */
+.lg-card-h { flex-wrap: wrap; row-gap: 4px; }
+@container (max-width: 460px) { .lg-card-h h2, .lg-card-h h3 { white-space: normal; } }
+@media (max-width: 1500px) { .lg-app.has-side .lg-grid2 { grid-template-columns: minmax(0, 1fr); } }
