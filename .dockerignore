@@ -1,0 +1,23 @@
+node_modules
+frontend/node_modules
+.git
+.venv
+.venv*
+backend/.venv
+backend/__pycache__
+backend/static
+*.pyc
+__pycache__
+.claude
+deploy
+reference
+# Data never goes into the image: compose mounts the dump folder at /data and
+# the parse cache at /work.
+data
+work
+*.sql
+*.sqlite
+*.sqlite-journal
+# Secrets. Compose passes .env in as environment.
+.env
+**/.env

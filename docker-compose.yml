@@ -1,0 +1,35 @@
+# DEV / local: the dashboard reading the Pollock dump from ./data (the same
+# folder `python app.py` reads). Production uses docker-compose.prod.yml, which
+# mounts the dump folder on the data server instead.
+#
+#   mkdir -p data work      # put a PLL*.sql dump in data/
+#   docker compose up --build -d
+#
+# Pollock has no MySQL path: the backend reads a dump file, so unlike the
+# Maintenance Dashboard's dev compose there is no mysql service here.
+services:
+  dashboard:
+    build: .
+    ports:
+      - "${PORT:-8021}:8000"
+    environment:
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - TZ=${TZ:-America/Chicago}
+      # Path *inside* the container. Empty = the newest /data/PLL*.sql.
+      - LOAD_DUMP=${LOAD_DUMP:-}
+      - WORK_DIR=/work
+    volumes:
+      # Host dump folder → /data (read-only).
+      - ${DATA_SOURCE:-./data}:/data:ro
+      # Parse cache. Writable. `mkdir -p work` first so Docker does not create
+      # it root-owned.
+      - ${WORK_SOURCE:-./work}:/work
+    restart: unless-stopped
+    # Mirrors docker-compose.prod.yml.
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health-check', timeout=5).status == 200 else 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 300s

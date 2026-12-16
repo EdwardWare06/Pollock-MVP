@@ -1,0 +1,48 @@
+# Production deployment on the data server, beside the Maintenance Dashboard
+# containers.
+#
+#   mkdir -p work
+#   docker compose -f docker-compose.prod.yml up --build -d
+#
+# Pollock reads a work-order dump file, not the live MySQL database: the
+# backend has no MySQL path. DATA_SOURCE is the server folder the Pollock
+# dumps are synced into; it is mounted read-only.
+#
+# Running beside other dashboards on one host: give this one its own
+# COMPOSE_PROJECT_NAME and PORT in .env (see .env.example). Compose otherwise
+# names the project after the folder, and two folders with one name replace
+# each other's container.
+#
+# This replaces deploy/docker-compose.yml (project "pollock-dial", also on port
+# 8021). If that one is still running, stop it first so the port is free:
+#   docker compose -p pollock-dial down
+services:
+  dashboard:
+    build: .
+    ports:
+      - "${DASHBOARD_BIND:-0.0.0.0}:${PORT:-8021}:8000"
+    environment:
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      # Container clock zone. Any IANA name, e.g. America/Chicago.
+      - TZ=${TZ:-America/Chicago}
+      # The dump to serve, a path *inside* the container (/data/<file>).
+      # Empty = the newest /data/PLL*.sql, so a newer dump synced into
+      # DATA_SOURCE is read at the next restart. Set it to pin one dump.
+      - LOAD_DUMP=${LOAD_DUMP:-}
+      - WORK_DIR=/work
+    volumes:
+      # Pollock dumps on the data server → /data (read-only).
+      - ${DATA_SOURCE:-/home/HUNT/data/raw/sharepoint/other_facilities/hfp_pollock/work_orders}:/data:ro
+      # Parse cache (<dump>.sqlite). Must be writable, and is the reason a
+      # restart does not parse the dump again. Run `mkdir -p work` before the
+      # first deploy so Docker does not create it root-owned.
+      - ${WORK_SOURCE:-./work}:/work
+    restart: unless-stopped
+    # start_period covers the first parse of a new dump.
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health-check', timeout=5).status == 200 else 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 300s
